@@ -1,7 +1,7 @@
 /* 코스메이트 — editorial / magazine clean theme (warm white, ink, single coral accent) */
 @font-face {
   font-family: "Pretendard Variable";
-  src: url("/vendor/fonts/PretendardVariable.woff2") format("woff2-variations");
+  src: url("/vendor/fonts/PretendardVariable.woff2") format("woff2");
   font-weight: 45 920;
   font-style: normal;
   font-display: swap;

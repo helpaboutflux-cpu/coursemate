@@ -188,15 +188,19 @@
     var totalRaw = 0; for (var i = 0; i < legs.length; i++) totalRaw += haversineKm(stops[i], stops[i + 1]);
     var totalEl = document.getElementById("sum-total");
     if (totalEl) totalEl.textContent = round1(totalRaw).toFixed(1) + " km";
-    var named = stops.filter(function (s) { return typeof s.rank === "number"; });
-    var plain = 0; for (var j = 1; j < orig.length; j++) plain += haversineKm(orig[j - 1], orig[j]);
-    var savedRaw = Math.max(0, plain - totalRaw);
     var savedEl = document.getElementById("sum-saved");
+    var sum = course.summary || {};
     if (savedEl) {
-      if (stops.length < 2) savedEl.textContent = "장소가 1곳 이하라 이동 거리가 없어요";
-      else if (modified) savedEl.textContent = "현재 순서 그대로 이동하면 " + round1(totalRaw).toFixed(1) + " km";
-      else if (savedRaw > 0.05) savedEl.textContent = "최단 동선 정렬로 " + round1(savedRaw).toFixed(1) + " km · 약 " + Math.max(1, Math.round(savedRaw * 1.28 / 22 * 60)) + "분 절약";
-      else savedEl.textContent = "GenRank 추천 순서가 이미 최단 동선";
+      if (stops.length < 2) {
+        savedEl.textContent = "장소가 1곳 이하라 이동 거리가 없어요";
+      } else if (modified) {
+        var diff = round1(totalRaw) - (typeof sum.totalKm === "number" ? sum.totalKm : round1(totalRaw));
+        savedEl.textContent = "현재 순서 그대로 이동하면 " + round1(totalRaw).toFixed(1) + " km" + (Math.abs(diff) >= 0.1 ? (diff > 0 ? " (+" + diff.toFixed(1) + " km)" : " (-" + Math.abs(diff).toFixed(1) + " km)") : " · 추천 동선과 같아요");
+      } else if (sum.savedKm > 0.05) {
+        savedEl.textContent = "최단 동선 정렬로 " + Number(sum.savedKm).toFixed(1) + " km · 약 " + sum.savedMinutes + "분 절약";
+      } else {
+        savedEl.textContent = "GenRank 추천 순서가 이미 최단 동선";
+      }
     }
     var indoor = stops.filter(function (s) { return s.indoor; }).length;
     var pct = stops.length ? Math.round(indoor / stops.length * 100) : 0;

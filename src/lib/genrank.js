@@ -112,7 +112,7 @@ export async function refreshQuestion(env, snap, slug) {
     }
   } catch { /* ignore */ }
   const res = await grFetch(env, `/questions/${encodeURIComponent(slug)}/results?language=ko`);
-  if (!res || !res.ok) return { error: res ? res.status || 0 : 0 };
+  if (!res || !res.ok) return { error: res ? (res.status || res.error || "fetch") : "fetch" };
   try {
     const raw = await res.json();
     const summary = cleanForSummary(slug, raw, base.region || null);
@@ -209,7 +209,7 @@ export async function withFreshData(env, snap, regionSlug, latest, simError) {
       cloneQ[slug] = fresh;
       live = true;
       if (!freshWeek || fresh.week_start > freshWeek) freshWeek = fresh.week_start;
-    } else if (fresh && fresh.error) {
+    } else if (fresh && fresh.error !== undefined) {
       failed += 1;
     }
   }

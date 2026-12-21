@@ -133,16 +133,27 @@ wrangler.toml          Worker + Static Assets 설정
 - 빈 검색창 대신 첫 화면에 실제 데이터 예시 코스 + 지도 + 날씨 + 출처를 바로 표시
 - 모바일 360px에서 가로 스크롤·겹침·잘림 없음, 터치 영역 40px 이상, 960px 이상에서 좌측 타임테이블 + 우측 sticky 지도
 
-## 8. 검증 (Playwright E2E)
+## 8. 검증 (Playwright E2E — 60/60 통과)
+
+`scripts/e2e.py` 로 라이브 URL을 모바일(390×844)과 데스크톱(1280×800)에서 검증했습니다. 결과: **60/60 PASS**, 콘솔 에러 0건, 페이지 에러 0건, 360·390·1280 가로 오버플로 0건.
 
 `downloads/coursemate-preview/` 스크린샷:
-- `01-home-mobile.png` — 홈 (390×844)
-- `02-course-detail-mobile.png` — 코스 상세·편집 (390×844)
-- `03-desktop-map.png` — 데스크톱 지도 2단 (1280×800)
-- `04-desktop-home.png` — 데스크톱 홈 (1280×800)
-- `05-error-fallback.png` — 오류/캐시 폴백 상태 UI
+- `01-home-mobile.png` — 홈 첫 화면 (390×844, 예시 코스·날씨·지도 즉시 표시)
+- `01b-home-mobile-full.png` — 홈 전체 페이지 (모바일)
+- `02-course-detail-mobile.png` — 코스 타임라인 편집 화면 (390×844)
+- `02b-course-timeline-mobile.png` — 타임라인 중간 구간 (모바일)
+- `03-desktop-map.png` — 데스크톱 좌측 타임테이블 + 우측 지도 2단 (1280×800)
+- `03b-desktop-timeline.png` — 데스크톱 타임라인 스크롤
+- `04-desktop-home.png` — 데스크톱 홈
+- `05-error-fallback.png` — 429/503 오류 시 “캐시 데이터로 표시 중” 폴백 UI
+- `06-desktop-category.png` — 카테고리 순위 페이지 `/c/places-cafes`
+- `e2e-results.json` — 60개 검증 항목 결과
 
-검증 항목: SSR 첫 HTML 길이·메타 태그(`title`, `description`, `canonical`, `og:image`), `/robots.txt`, `/sitemap.xml`, 지역/테마 전환, 순서 변경·빼기·최단 정렬·원복, 저장·URL 복사, 카테고리·지역·소개 페이지, 콘솔 에러 0건, 360·390·1280 뷰포트 가로 오버플로 0건.
+검증 항목:
+- SSR: 홈 72,698자 / 코스 73,000~78,000자 / 카테고리 38,264자 / 지역 19,066자 완전 HTML, `noindex` 없음, `title`·`description`·`canonical`·동적 `og:image`(PNG)·JSON-LD, `/robots.txt`, `/sitemap.xml` 40개 URL
+- 기능: 지역 칩(부산) 전환 → `/course/busan/date`, 테마 칩(비 오는 날 실내) 전환 → 5곳 모두 실내, 아래로 이동 시 순서 스왑, 3번째 장소 빼기(5→4곳) 후 이동 거리 10.3→5.6km 재계산, 최단 정렬·원래 순서 복원, localStorage 저장·새로고침 유지·빼기, 클립보드 URL 복사(`?order=` 포함), Web Share 폴백, `?order=1-0-2-4-3` 적용
+- 오류 UI: `/course/seoul/date?sim=error` 에서 429/503 폴백 배너 표시
+- 레이아웃: 데스크톱에서 좌측 타임테이블(right 750px) + 우측 지도(aside 400px), Leaflet 마커 5개, OSM 타일 요청 확인, 360/390/1280 오버플로 0
 
 ## 9. 출처와 한계
 
