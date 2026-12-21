@@ -1,6 +1,6 @@
 import snapshot from "./snapshot.json";
-import { SITE, THEME_ORDER, REGION_ORDER, CATEGORY_ORDER } from "./lib/config.js";
-import { buildCourse } from "./lib/course.js";
+import { SITE, THEME_ORDER, REGION_ORDER, REGION_META, CATEGORY_ORDER } from "./lib/config.js";
+import { buildCourse, parseCourseOpts } from "./lib/course.js";
 import { getWeather } from "./lib/weather.js";
 import { checkLatestWeek, withFreshData, refreshRanking } from "./lib/genrank.js";
 import {
@@ -20,12 +20,13 @@ const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache
 async function loadCourse(request, env, regionSlug, themeSlug) {
   const url = new URL(request.url);
   const simError = url.searchParams.get("sim") === "error";
+  const opts = parseCourseOpts(url.searchParams);
   const [weather, latest] = await Promise.all([
     getWeather(env, snapshot, regionSlug),
     simError ? Promise.resolve(null) : checkLatestWeek(env, snapshot),
   ]);
   const { snap, freshness } = await withFreshData(env, snapshot, regionSlug, latest, simError);
-  const course = buildCourse(snap, regionSlug, themeSlug, { weather, freshness });
+  const course = buildCourse(snap, regionSlug, themeSlug, { weather, freshness, opts });
   return { snap, course, weather, freshness };
 }
 
@@ -55,9 +56,11 @@ export default {
         return new Response(svg, { headers: { "Content-Type": "image/svg+xml; charset=utf-8", "Cache-Control": "public, max-age=86400" } });
       }
       if (path === "/api/health") {
+        const hubCount = REGION_ORDER.reduce((s, r) => s + ((REGION_META[r].hubs || []).length), 0);
         return new Response(JSON.stringify({
           ok: true, service: "coursemate", week_start: snapshot.meta.week_start, edition: snapshot.meta.edition_label,
           questions: Object.keys(snapshot.questions).length, rankings: Object.keys(snapshot.rankings).length, regions: Object.keys(snapshot.regions).length,
+          hubs: hubCount, version: 2,
         }), { headers: JSON_HEADERS });
       }
 
@@ -79,7 +82,6 @@ export default {
         if (!course) return new Response(simpleNotice("코스를 만들 수 없어요", "잠시 후 다시 시도해 주세요."), { status: 503, headers: HTML_HEADERS });
         return new Response(renderCoursePage(course, snap), { headers: HTML_HEADERS });
       }
-
       // ---- Course JSON API ----
       m = path.match(/^\/api\/course\/([a-z]+)\/([a-z]+)$/);
       if (m) {

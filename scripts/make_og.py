@@ -22,7 +22,7 @@ THEMES = {
     "alone": ("혼자 걷기", "산책길 → 카페 → 혼밥 → 조용히 머물 곳 → 저녁, 혼자여도 어색하지 않게"),
     "family": ("가족 나들이", "가족 명소 → 점심 → 카페 → 야외 나들이 → 저녁, 아이와 부모님이 함께"),
 }
-REGION_NAMES = {"seoul": "서울", "busan": "부산", "jeju": "제주", "daegu": "대구", "incheon": "인천", "daejeon": "대전"}
+REGION_NAMES = {"seoul": "서울", "busan": "부산", "jeju": "제주", "daegu": "대구", "incheon": "인천", "daejeon": "대전", "gangneung": "강릉", "gyeongju": "경주", "jeonju": "전주", "yeosu": "여수", "suwon": "수원"}
 
 
 def font(size):
@@ -86,8 +86,8 @@ def card(path, kicker, title, sub, chip=None):
 def main():
     meta = SNAP["meta"]
     kicker_home = f"GenRank.com · {meta['week_label']} · {meta['week_start']} 에디션"
-    card(os.path.join(OUT, "home.png"), kicker_home, "AI 6곳이 고른 주말 코스,\n날씨와 동선까지 한 장으로.",
-         "서울·부산·제주·대구·인천·대전, 실제 날씨와 Haversine 최단 동선으로 짜는 하루 코스",
+    card(os.path.join(OUT, "home.png"), kicker_home, "AI 6곳이 고른 주말 코스,\n동네·조건대로 다시 짜는 자유 코스.",
+         "서울·부산·제주·대구·인천·대전·강릉·경주·전주·여수·수원, 동네·조건대로 다시 짜는 자유 코스",
          "출처: GenRank.com")
     for slug, name in REGION_NAMES.items():
         for t, (tname, tdesc) in THEMES.items():

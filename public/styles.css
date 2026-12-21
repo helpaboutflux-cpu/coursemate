@@ -190,7 +190,9 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .stop-meta a { color: var(--ink-soft); text-decoration: none; border-bottom: 1px solid var(--line-strong); }
 .stop-meta a:hover { color: var(--accent-ink); border-color: var(--accent); }
 .stop-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.stop-order-actions { display: inline-flex; gap: 4px; margin-left: auto; }
+.stop-order-actions { display: inline-flex; gap: 4px; margin-left: auto; align-items: center; }
+.stop-order-actions .icon-btn-text { white-space: nowrap; gap: 4px; padding: 0 9px; }
+.stop-order-actions .icon-btn { flex: none; }
 .stop-details { margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 8px; }
 .stop-details summary { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 12.5px; font-weight: 650; color: var(--ink-soft); list-style: none; min-height: 32px; }
 .stop-details summary::-webkit-details-marker { display: none; }
@@ -363,7 +365,70 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .footer-bottom { border-top: 1px solid var(--line); padding-top: 14px; padding-bottom: 22px; }
 .footer-bottom p { font-size: 11.5px; color: var(--muted); }
 
+/* ---------- free-form builder (2차) ---------- */
+.builder { margin: 12px 0 18px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 12px; }
+.builder-head h2 { font-size: clamp(18px, 2.4vw, 22px); font-weight: 800; letter-spacing: -0.03em; margin-bottom: 6px; }
+.builder-head .eyebrow { margin-bottom: 6px; }
+.builder-sub { font-size: 13.5px; color: var(--ink-soft); max-width: 72ch; }
+.b-row, .b-search-row { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px 12px; align-items: start; }
+.b-label { font-size: 12px; font-weight: 750; color: var(--muted); letter-spacing: 0.03em; padding-top: 10px; white-space: nowrap; }
+.b-chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; min-width: 0; }
+.b-hint { font-size: 12.5px; color: var(--muted); padding-top: 9px; }
+.chip-sm { min-height: 38px; padding: 6px 12px; font-size: 13px; gap: 6px; }
+.chip-sm small { font-size: 11px; font-weight: 550; color: var(--muted); }
+.chip-sm.is-active small { color: #E4E4E7; }
+.chip-toggle { min-height: 38px; padding: 7px 13px; font-size: 13px; }
+.chip-toggle.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip-hub { min-height: 38px; padding: 7px 13px; font-size: 13px; }
+.chip-hub[hidden] { display: none !important; }
+.b-reset { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 650; color: var(--accent-ink); text-decoration: none; padding: 8px 6px; }
+.b-reset:hover { text-decoration: underline; }
+.b-current { font-size: 12.5px; color: var(--ink-soft); background: var(--bg); border: 1px dashed var(--line-strong); border-radius: 10px; padding: 9px 12px; line-height: 1.6; }
+.b-current strong { color: var(--ink); }
+.b-current span { color: var(--ink-soft); }
+.b-pin { display: inline-flex; align-items: center; gap: 2px; color: var(--accent-ink) !important; font-weight: 700; }
+.b-pin[hidden] { display: none !important; }
+.b-search-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 12px; min-height: 40px; background: var(--surface); max-width: 360px; }
+.b-search-wrap .ic { color: var(--muted); }
+.b-search { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 13.5px; height: 38px; color: var(--ink); }
+.b-search-empty { width: 100%; font-size: 11.5px; color: var(--accent-ink); padding-bottom: 6px; }
+
+/* pin / swap on stop cards */
+.stop.is-pinned .stop-num { background: var(--accent); }
+.tag-pin { background: var(--accent); color: #fff; gap: 3px; }
+.tag-pin .ic { width: 12px; height: 12px; }
+.icon-btn.is-on { background: var(--accent); border-color: var(--accent); color: #fff; }
+.icon-btn.is-on:hover { background: var(--accent-ink); color: #fff; }
+.map-pin.is-pinned span { background: var(--accent); box-shadow: 0 0 0 3px rgba(225, 29, 72, .25), 0 2px 8px rgba(0,0,0,.3); }
+.swap-panel { margin-top: 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--bg); padding: 12px 12px 6px; }
+.swap-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.swap-head strong { font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em; }
+.swap-close { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; color: var(--ink-soft); }
+.swap-close:hover { background: var(--warm); color: var(--ink); }
+.swap-sub { font-size: 12px; color: var(--muted); margin: 4px 0 8px; }
+.swap-list { display: flex; flex-direction: column; }
+.swap-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+.swap-main { min-width: 0; flex: 1 1 220px; display: flex; flex-direction: column; gap: 3px; }
+.swap-name { font-size: 14.5px; font-weight: 750; letter-spacing: -0.015em; }
+.swap-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.swap-badge { font-size: 12px; font-weight: 650; color: var(--accent-ink); }
+.swap-meta { font-size: 11.5px; color: var(--muted); }
+.swap-empty { padding: 12px 0; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); }
+.btn-choose { flex: none; }
+.filter-notice p + p { margin-top: 4px; }
+
 /* ---------- small screens ---------- */
+@media (max-width: 480px) {
+  .builder { padding: 14px; }
+  .b-row, .b-search-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .b-label { padding-top: 0; }
+  .b-hint { padding-top: 0; }
+  .b-search-wrap { max-width: none; }
+  .b-chips { gap: 6px; }
+  .swap-item { align-items: stretch; }
+  .btn-choose { width: 100%; }
+}
+
 @media (max-width: 480px) {
   .wrap { padding: 0 16px; }
   .hero { padding-top: 18px; }

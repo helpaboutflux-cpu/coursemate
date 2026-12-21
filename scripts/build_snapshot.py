@@ -5,6 +5,7 @@ import json, os, re, sys, hashlib, collections, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, ".cache", "raw")
 OUT = os.path.join(ROOT, "src", "snapshot.json")
+EXTRA_CACHE = os.path.join(ROOT, ".cache", "geocode_extra.json")
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import geocode2 as g2
 from gazetteer import GAZ
@@ -16,21 +17,78 @@ REGION_INFO = {
     "daegu": {"name": "대구", "fullName": "대구광역시", "center": [35.8714, 128.6014], "radiusKm": 45},
     "incheon": {"name": "인천", "fullName": "인천광역시", "center": [37.4563, 126.7052], "radiusKm": 50},
     "daejeon": {"name": "대전", "fullName": "대전광역시", "center": [36.3510, 127.3850], "radiusKm": 32},
+    "gangneung": {"name": "강릉", "fullName": "강원특별자치도 강릉시", "center": [37.7519, 128.8761], "radiusKm": 42},
+    "gyeongju": {"name": "경주", "fullName": "경상북도 경주시", "center": [35.8562, 129.2247], "radiusKm": 38},
+    "jeonju": {"name": "전주", "fullName": "전북특별자치도 전주시", "center": [35.8242, 127.1480], "radiusKm": 32},
+    "yeosu": {"name": "여수", "fullName": "전라남도 여수시", "center": [34.7604, 127.6622], "radiusKm": 45},
+    "suwon": {"name": "수원", "fullName": "경기도 수원시", "center": [37.2636, 127.0286], "radiusKm": 28},
 }
 
 REGION_QUESTIONS = {
     "seoul": {
-        "cafe": ["places-cafes--seoul-mapo", "places-cafes--seoul-jongno", "places-cafes--seoul-seongdong", "places-cafes--seoul-yongsan"],
-        "dining": ["places-dining--seoul-mapo", "places-dining--seoul-jongno", "places-dining--seoul-seongdong", "places-dining--seoul-yongsan"],
-        "study": [], "camp": [],
+        "cafe": ["places-cafes--seoul-mapo", "places-cafes--seoul-jongno", "places-cafes--seoul-seongdong", "places-cafes--seoul-yongsan",
+                 "places-cafes--seoul-gangnam", "places-cafes--seoul-seocho", "places-cafes--seoul-songpa", "places-cafes--seoul-gwangjin", "places-cafes--seoul-yeongdeungpo"],
+        "dining": ["places-dining--seoul-mapo", "places-dining--seoul-jongno", "places-dining--seoul-seongdong", "places-dining--seoul-yongsan",
+                   "places-dining--seoul-gangnam", "places-dining--seoul-seocho", "places-dining--seoul-songpa", "places-dining--seoul-gwangjin", "places-dining--seoul-yeongdeungpo"],
+        "study": ["places-study-cafes--seoul-jongno", "places-study-cafes--seoul-seongdong", "places-study-cafes--seoul-yongsan", "places-study-cafes--seoul-gangnam",
+                  "places-study-cafes--seoul-songpa", "places-study-cafes--seoul-gwangjin", "places-study-cafes--seoul-yeongdeungpo"],
+        "camp": [],
         "districts": {"places-cafes--seoul-mapo": "마포", "places-cafes--seoul-jongno": "종로", "places-cafes--seoul-seongdong": "성동", "places-cafes--seoul-yongsan": "용산",
-                      "places-dining--seoul-mapo": "마포", "places-dining--seoul-jongno": "종로", "places-dining--seoul-seongdong": "성동", "places-dining--seoul-yongsan": "용산"},
+                      "places-dining--seoul-mapo": "마포", "places-dining--seoul-jongno": "종로", "places-dining--seoul-seongdong": "성동", "places-dining--seoul-yongsan": "용산",
+                      "places-cafes--seoul-gangnam": "강남", "places-cafes--seoul-seocho": "서초", "places-cafes--seoul-songpa": "송파", "places-cafes--seoul-gwangjin": "건대", "places-cafes--seoul-yeongdeungpo": "영등포",
+                      "places-dining--seoul-gangnam": "강남", "places-dining--seoul-seocho": "서초", "places-dining--seoul-songpa": "송파", "places-dining--seoul-gwangjin": "건대", "places-dining--seoul-yeongdeungpo": "영등포",
+                      "places-study-cafes--seoul-jongno": "종로", "places-study-cafes--seoul-seongdong": "성수", "places-study-cafes--seoul-yongsan": "용산", "places-study-cafes--seoul-gangnam": "강남",
+                      "places-study-cafes--seoul-songpa": "송파", "places-study-cafes--seoul-gwangjin": "건대", "places-study-cafes--seoul-yeongdeungpo": "영등포"},
     },
-    "busan": {"cafe": ["places-cafes--busan"], "dining": ["places-dining--busan"], "study": ["places-study-cafes--busan"], "camp": ["places-campsites--busan"]},
+    "busan": {
+        "cafe": ["places-cafes--busan", "places-cafes--busan-haeundae", "places-cafes--busan-seomyeon"],
+        "dining": ["places-dining--busan", "places-dining--busan-haeundae", "places-dining--busan-seomyeon"],
+        "study": ["places-study-cafes--busan", "places-study-cafes--busan-haeundae", "places-study-cafes--busan-seomyeon"],
+        "camp": ["places-campsites--busan"],
+        "districts": {"places-cafes--busan-haeundae": "해운대", "places-cafes--busan-seomyeon": "서면",
+                      "places-dining--busan-haeundae": "해운대", "places-dining--busan-seomyeon": "서면",
+                      "places-study-cafes--busan-haeundae": "해운대", "places-study-cafes--busan-seomyeon": "서면"},
+    },
     "jeju": {"cafe": ["places-cafes--jeju"], "dining": ["places-dining--jeju"], "study": ["places-study-cafes--jeju"], "camp": ["places-campsites--jeju"]},
-    "daegu": {"cafe": ["places-cafes--daegu"], "dining": ["places-dining--daegu"], "study": ["places-study-cafes--daegu"], "camp": ["places-campsites--daegu"]},
-    "incheon": {"cafe": ["places-cafes--incheon"], "dining": ["places-dining--incheon"], "study": ["places-study-cafes--incheon"], "camp": ["places-campsites--incheon"]},
-    "daejeon": {"cafe": ["places-cafes--daejeon"], "dining": ["places-dining--daejeon"], "study": ["places-study-cafes--daejeon"], "camp": ["places-campsites--daejeon"]},
+    "daegu": {
+        "cafe": ["places-cafes--daegu", "places-cafes--daegu-suseong"],
+        "dining": ["places-dining--daegu", "places-dining--daegu-suseong"],
+        "study": ["places-study-cafes--daegu", "places-study-cafes--daegu-suseong"],
+        "camp": ["places-campsites--daegu", "places-campsites--daegu-suseong"],
+        "districts": {"places-cafes--daegu-suseong": "수성", "places-dining--daegu-suseong": "수성", "places-study-cafes--daegu-suseong": "수성", "places-campsites--daegu-suseong": "수성"},
+    },
+    "incheon": {
+        "cafe": ["places-cafes--incheon", "places-cafes--incheon-songdo", "places-cafes--incheon-bupyeong"],
+        "dining": ["places-dining--incheon", "places-dining--incheon-songdo", "places-dining--incheon-bupyeong"],
+        "study": ["places-study-cafes--incheon", "places-study-cafes--incheon-songdo", "places-study-cafes--incheon-bupyeong"],
+        "camp": ["places-campsites--incheon", "places-campsites--incheon-songdo"],
+        "districts": {"places-cafes--incheon-songdo": "송도", "places-cafes--incheon-bupyeong": "부평",
+                      "places-dining--incheon-songdo": "송도", "places-dining--incheon-bupyeong": "부평",
+                      "places-study-cafes--incheon-songdo": "송도", "places-study-cafes--incheon-bupyeong": "부평",
+                      "places-campsites--incheon-songdo": "송도"},
+    },
+    "daejeon": {
+        "cafe": ["places-cafes--daejeon", "places-cafes--daejeon-dunsan"],
+        "dining": ["places-dining--daejeon", "places-dining--daejeon-dunsan"],
+        "study": ["places-study-cafes--daejeon"],
+        "camp": ["places-campsites--daejeon"],
+        "districts": {"places-cafes--daejeon-dunsan": "둔산", "places-dining--daejeon-dunsan": "둔산"},
+    },
+    "gangneung": {"cafe": ["places-cafes--gangneung"], "dining": ["places-dining--gangneung"], "study": ["places-study-cafes--gangneung"], "camp": ["places-campsites--gangneung"]},
+    "gyeongju": {"cafe": [], "dining": [], "study": [], "camp": []},
+    "jeonju": {"cafe": ["places-cafes--jeonju"], "dining": ["places-dining--jeonju"], "study": ["places-study-cafes--jeonju"], "camp": ["places-campsites--jeonju"]},
+    "yeosu": {"cafe": ["places-cafes--yeosu"], "dining": ["places-dining--yeosu"], "study": ["places-study-cafes--yeosu"], "camp": ["places-campsites--yeosu"]},
+    "suwon": {"cafe": ["places-cafes--gg-suwon"], "dining": ["places-dining--gg-suwon"], "study": ["places-study-cafes--gg-suwon"], "camp": ["places-campsites--gg-suwon"]},
+}
+
+# raw res2_* question file suffix -> snapshot region
+RES2_REGION = {
+    "gangneung": "gangneung", "jeonju": "jeonju", "yeosu": "yeosu", "gg-suwon": "suwon",
+    "seoul-gangnam": "seoul", "seoul-seocho": "seoul", "seoul-songpa": "seoul", "seoul-gwangjin": "seoul", "seoul-yeongdeungpo": "seoul",
+    "seoul-jongno": "seoul", "seoul-seongdong": "seoul", "seoul-yongsan": "seoul",
+    "busan-haeundae": "busan", "busan-seomyeon": "busan",
+    "incheon-songdo": "incheon", "incheon-bupyeong": "incheon",
+    "daegu-suseong": "daegu", "daejeon-dunsan": "daejeon",
 }
 
 CATEGORY_INFO = {
@@ -63,6 +121,13 @@ QUESTION_FILES = {
     "travel-attractions-best-general-2": ("res_attr_rain", None), "attractions-families-ko": ("res_attr_family", None),
     "cultural-best-general-9": ("res_museum", None),
 }
+
+for _fn in sorted(os.listdir(RAW)):
+    if _fn.startswith("res2_") and _fn.endswith(".json"):
+        _slug = _fn[5:-5]
+        _suffix = _slug.split("--", 1)[1]
+        if _suffix in RES2_REGION:
+            QUESTION_FILES[_slug] = (_fn[:-5], RES2_REGION[_suffix])
 
 CATEGORY_NAME = {
     "places-cafes": "카페 및 베이커리", "places-dining": "식당", "places-study-cafes": "스터디카페 및 독서실", "places-campsites": "캠핑장 및 글램핑",
@@ -141,6 +206,7 @@ def summarize_question(slug, raw, region):
 
 def main():
     ent_cache = json.load(open(g2.ENT_CACHE)) if os.path.exists(g2.ENT_CACHE) else {}
+    extra_cache = json.load(open(EXTRA_CACHE)) if os.path.exists(EXTRA_CACHE) else {}
     tok_cache = json.load(open(g2.TOK_CACHE)) if os.path.exists(g2.TOK_CACHE) else {}
     jobs = g2.build_jobs()
     questions = {}
@@ -153,9 +219,12 @@ def main():
             if c["id"] in coords:
                 continue
             ec = ent_cache.get(c["id"])
+            xc = extra_cache.get(c["id"])
             if ec and ec.get("lat") is not None:
                 disp = ec.get("display") or ""
                 coords[c["id"]] = {"lat": ec["lat"], "lon": ec["lon"], "precision": "exact", "label": disp.split(",")[0], "display": disp}
+            elif xc and xc.get("lat") is not None:
+                coords[c["id"]] = {"lat": xc["lat"], "lon": xc["lon"], "precision": xc.get("precision", "exact"), "label": xc.get("label", ""), "display": xc.get("display", "")}
             elif region:
                 job = jobs.get(c["id"]) or {}
                 hint = job.get("hint")
@@ -176,8 +245,8 @@ def main():
         "places-cafes": ["rk_cafes"], "places-dining": ["rk_dining"],
         "places-study-cafes": ["rk_study"], "places-campsites": ["rk_campsites"],
     }
-    CITY_LEVEL = {"서울", "부산", "제주", "대구", "인천", "대전", "경주", "전주", "강릉", "속초", "평창", "여수", "강원도", "경기도", "인천 (소야도)"}
-    BAD_NAMES = {"만리장성", "자이언", "자유의 여신상", "첨성대", "양동마을", "성수동"}
+    CITY_LEVEL = {"서울", "부산", "제주", "대구", "인천", "대전", "경주", "전주", "강릉", "속초", "평창", "여수", "수원시", "전라남도 여수시", "강원도", "경기도", "인천 (소야도)"}
+    BAD_NAMES = {"만리장성", "자이언", "자유의 여신상", "양동마을", "성수동"}
     rankings = {}
     for key, files in RANKING_FILES.items():
         info = CATEGORY_INFO[key]
@@ -196,9 +265,12 @@ def main():
                 items.append({"id": r["id"], "slug": r["slug"], "name": r["name"], "rank": r["rank"], "score": r["score"], "prev": r.get("previous_rank")})
                 if r["id"] not in coords:
                     ec = ent_cache.get(r["id"])
+                    xc = extra_cache.get(r["id"])
                     if ec and ec.get("lat") is not None:
                         disp = ec.get("display") or ""
                         coords[r["id"]] = {"lat": ec["lat"], "lon": ec["lon"], "precision": "exact", "label": disp.split(",")[0], "display": disp}
+                    elif xc and xc.get("lat") is not None:
+                        coords[r["id"]] = {"lat": xc["lat"], "lon": xc["lon"], "precision": xc.get("precision", "exact"), "label": xc.get("label", ""), "display": xc.get("display", "")}
         items.sort(key=lambda x: x["rank"])
         rankings[key] = {"key": key, "name": info["name"], "week_start": week, "total": total, "items": items}
     # drop city-level / false-positive coordinates (only exact geocodes; keep neighborhood/city fallbacks)
